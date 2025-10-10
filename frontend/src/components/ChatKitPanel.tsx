@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useMemo } from "react";
 import { ChatKit, useChatKit } from "@openai/chatkit-react";
 import {
   CHATKIT_API_URL,
@@ -25,9 +25,8 @@ export function ChatKitPanel({
 }: ChatKitPanelProps) {
   const processedFacts = useRef(new Set<string>());
 
-  const chatkit = useChatKit({
-    api: { url: CHATKIT_API_URL, domainKey: CHATKIT_API_DOMAIN_KEY },
-    theme: {
+  const themeConfig = useMemo(
+    () => ({
       colorScheme: theme,
       color: {
         grayscale: {
@@ -40,8 +39,14 @@ export function ChatKitPanel({
           level: 1,
         },
       },
-      radius: "round",
-    },
+      radius: "round" as const,
+    }),
+    [theme]
+  );
+
+  const chatkit = useChatKit({
+    api: { url: CHATKIT_API_URL, domainKey: CHATKIT_API_DOMAIN_KEY },
+    theme: themeConfig,
     startScreen: {
       greeting: GREETING,
       prompts: STARTER_PROMPTS,
